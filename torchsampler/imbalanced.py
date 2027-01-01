@@ -37,6 +37,7 @@ class ImbalancedDatasetSampler(torch.utils.data.sampler.Sampler):
         df["label"] = self._get_labels(dataset) if labels is None else labels
         df.index = self.indices
         df = df.sort_index()
+        self.indices = df.index.tolist()
 
         label_to_count = df["label"].value_counts()
 
@@ -54,9 +55,9 @@ class ImbalancedDatasetSampler(torch.utils.data.sampler.Sampler):
         elif isinstance(dataset, torchvision.datasets.ImageFolder):
             return [x[1] for x in dataset.imgs]
         elif isinstance(dataset, torchvision.datasets.DatasetFolder):
-            return dataset.samples[:][1]
+            return [x[1] for x in dataset.samples]
         elif isinstance(dataset, torch.utils.data.Subset):
-            return dataset.dataset.imgs[:][1]
+            return [dataset.dataset.imgs[i][1] for i in dataset.indices]
         elif isinstance(dataset, torch.utils.data.Dataset):
             return dataset.get_labels()
         else:
